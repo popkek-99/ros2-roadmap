@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ROS 2 Roadmap · From ML engineer to production roboticist</title>
+<meta name="description" content="A personal, progress-tracked roadmap from HuggingFace / deep learning into ROS 2 Jazzy, Nav2, MoveIt 2, Isaac Lab, and 2026-era VLA models." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<noscript>
+  <div style="padding:2rem;background:#fef3c7;border-left:6px solid #92400e;margin:2rem">
+    <strong>This roadmap requires JavaScript</strong> to load content, track progress, and persist your checkmarks in <code>localStorage</code>. No external database or tracking — everything lives on your machine.
+  </div>
+</noscript>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <div class="masthead__eyebrow">
+      <span class="dot dot--live"></span>
+      <span>v1.0 · last curated 18 apr 2026</span>
+    </div>
+    <h1 class="masthead__title">
+      <span class="masthead__title-serif">The ROS&#8201;2</span>
+      <span class="masthead__title-mono">roadmap</span>
+    </h1>
+    <p class="masthead__lede">
+      From HuggingFace / deep learning / voice agents <br/>
+      <em>to production robotics engineer.</em>
+      A seven-phase path. ML skills as accelerator.
+    </p>
+    <div class="masthead__meta">
+      <a class="btn btn--primary" href="#phases">Begin phase 1 →</a>
+      <a class="btn btn--ghost" href="#fast-track">12-week sprint</a>
+      <a class="btn btn--ghost" href="docs/RESEARCH_REPORT.md">Research report</a>
+      <button id="reset-btn" class="btn btn--danger" type="button" title="Erase all local progress">Reset progress</button>
+    </div>
+  </div>
+
+  <div class="masthead__ornament" aria-hidden="true">
+    <svg viewBox="0 0 680 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-width="0.3" opacity="0.2"/>
+        </pattern>
+      </defs>
+      <rect width="680" height="120" fill="url(#grid)" />
+      <circle cx="100" cy="60" r="3" fill="currentColor" />
+      <circle cx="260" cy="60" r="3" fill="currentColor" />
+      <circle cx="420" cy="60" r="3" fill="currentColor" />
+      <circle cx="580" cy="60" r="3" fill="currentColor" />
+      <line x1="100" y1="60" x2="580" y2="60" stroke="currentColor" stroke-width="0.6" opacity="0.4" />
+    </svg>
+  </div>
+</header>
+
+<section class="overview" id="overview">
+  <div class="overview__grid">
+    <article class="overview__card overview__card--stats">
+      <div class="overview__stat">
+        <span class="overview__stat-num" id="stat-percent">—</span>
+        <span class="overview__stat-label">Complete</span>
+      </div>
+      <div class="overview__bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="overview__bar-fill" id="stat-bar"></div>
+      </div>
+      <div class="overview__stat-row">
+        <div><span id="stat-done">0</span><small>done</small></div>
+        <div><span id="stat-total">0</span><small>total</small></div>
+        <div><span id="stat-phases">0</span><small>phases started</small></div>
+      </div>
+    </article>
+
+    <article class="overview__card overview__card--legend">
+      <h2 class="overview__h">Legend</h2>
+      <ul class="legend">
+        <li><span class="status-chip status-chip--done">✓ done</span> already covered</li>
+        <li><span class="status-chip status-chip--deep">◆ deep</span> learn deeply</li>
+        <li><span class="status-chip status-chip--know">○ know</span> know enough to use</li>
+        <li><span class="status-chip status-chip--shortcut">⚡ shortcut</span> ML-background accelerator</li>
+      </ul>
+    </article>
+
+    <article class="overview__card overview__card--callout">
+      <h2 class="overview__h">Philosophy</h2>
+      <p>Hobbyists write scripts that work <em>in one scene</em>. Production engineers write lifecycle-managed, composable, QoS-aware, fully-tested, Docker-packaged, CI-gated, diagnostic-publishing nodes. This roadmap is the path between those two people.</p>
+    </article>
+  </div>
+</section>
+
+<nav class="phase-nav" aria-label="Phase navigation">
+  <div class="phase-nav__inner" id="phase-nav">
+    <!-- populated by JS -->
+  </div>
+</nav>
+
+<main id="phases" class="phases">
+  <!-- populated by JS -->
+</main>
+
+<section class="fast-track" id="fast-track">
+  <div class="fast-track__inner">
+    <div class="fast-track__header">
+      <span class="fast-track__eyebrow">opinionated track</span>
+      <h2 class="fast-track__title" id="fast-track-title">—</h2>
+      <p class="fast-track__subtitle" id="fast-track-subtitle">—</p>
+    </div>
+    <ol class="fast-track__list" id="fast-track-list">
+      <!-- populated by JS -->
+    </ol>
+    <p class="fast-track__outcome" id="fast-track-outcome">—</p>
+  </div>
+</section>
+
+<footer class="colophon">
+  <div class="colophon__inner">
+    <div class="colophon__col">
+      <h3>Colophon</h3>
+      <p>Typeset in <em>Fraunces</em> (serif) and <em>JetBrains Mono</em> (code). One HTML file, one CSS file, one JS file, one JSON file. Progress lives in <code>localStorage</code>. No backend. No tracking. No cookies.</p>
+    </div>
+    <div class="colophon__col">
+      <h3>Sources</h3>
+      <ul>
+        <li><a href="https://docs.ros.org/en/jazzy" target="_blank" rel="noopener">ROS 2 Jazzy docs</a></li>
+        <li><a href="https://nav2.org" target="_blank" rel="noopener">Nav2</a></li>
+        <li><a href="https://moveit.picknik.ai" target="_blank" rel="noopener">MoveIt 2</a></li>
+        <li><a href="https://isaac-sim.github.io/IsaacLab" target="_blank" rel="noopener">Isaac Lab</a></li>
+        <li><a href="https://github.com/huggingface/lerobot" target="_blank" rel="noopener">LeRobot</a></li>
+      </ul>
+    </div>
+    <div class="colophon__col">
+      <h3>Repo</h3>
+      <p>This page is a single static deliverable. Clone it, commit it, deploy it to GitHub Pages. See <a href="README.md">README.md</a>.</p>
+    </div>
+  </div>
+  <div class="colophon__bottom">
+    <span>ROS 2 roadmap · personal study log</span>
+    <span id="last-saved">—</span>
+  </div>
+</footer>
+
+<script src="assets/js/roadmap.js"></script>
+</body>
+</html>

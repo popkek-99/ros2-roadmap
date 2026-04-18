@@ -1,0 +1,479 @@
+{
+  "meta": {
+    "title": "ROS 2 + Robotics + DL Roadmap",
+    "subtitle": "From ML engineer to production roboticist",
+    "lastUpdated": "2026-04-18",
+    "version": "1.0.0"
+  },
+  "legend": {
+    "done": "Already covered",
+    "deep": "Learn deeply",
+    "know": "Know enough to use",
+    "shortcut": "ML-background shortcut"
+  },
+  "phases": [
+    {
+      "id": "phase-0",
+      "number": 0,
+      "title": "What you already have",
+      "subtitle": "Don't re-learn the foundations",
+      "duration": "already done",
+      "color": "done",
+      "description": "You already have Python fluency, HuggingFace mastery, SFT fine-tuning of Gemma 3, GGUF conversion, voice agents (Pipecat, WebRTC), agent frameworks (NeMo, LangChain, MCP), full-stack TypeScript, Docker basics, and ROS 2 Jazzy fundamentals. You know how to structure a ROS 2 package correctly — a surprisingly rare skill. Skip every 'hello world publisher' tutorial.",
+      "items": [
+        { "id": "p0-python", "title": "Python fluency, asyncio, packaging", "status": "done" },
+        { "id": "p0-hf", "title": "HuggingFace Transformers, datasets, PEFT/SFT", "status": "done" },
+        { "id": "p0-ml", "title": "Gemma 3 fine-tuning, GGUF conversion, llama.cpp", "status": "done" },
+        { "id": "p0-agents", "title": "Voice agents (Pipecat, WebRTC), NeMo, MCP", "status": "done" },
+        { "id": "p0-stack", "title": "Full-stack (Node, TypeScript, Vite), Docker", "status": "done" },
+        { "id": "p0-ros-pkg", "title": "ROS 2 Jazzy: ament_python vs ament_cmake packages", "status": "done" },
+        { "id": "p0-ros-nodes", "title": "Nodes with thin wrappers over pure logic (core/)", "status": "done" },
+        { "id": "p0-ros-params", "title": "Parameters + QoS (reliability, durability, history)", "status": "done" },
+        { "id": "p0-ros-ns", "title": "Namespaces, PushRosNamespace, GroupAction", "status": "done" },
+        { "id": "p0-ros-msgs", "title": "Custom .msg/.srv via rosidl_generate_interfaces", "status": "done" },
+        { "id": "p0-ros-launch", "title": "Launch files (.launch.py), params YAML", "status": "done" }
+      ]
+    },
+    {
+      "id": "phase-1",
+      "number": 1,
+      "title": "Complete the ROS 2 Jazzy core",
+      "subtitle": "Fill every gap. Production-grade engineering discipline.",
+      "duration": "3–5 weeks",
+      "color": "deep",
+      "description": "This phase separates hobbyists from hireable engineers. Services, actions, lifecycle, executors, composition, tf2, URDF, ros2_control, testing.",
+      "items": [
+        {
+          "id": "p1-services",
+          "title": "Services and actions",
+          "status": "deep",
+          "detail": "Synchronous request/response (services) and long-running goals with feedback + cancellation (actions). Pitfall: call_async returns a Future, never block inside a callback. Backbone of Nav2 and MoveIt 2.",
+          "project": "Write a sleeper_action package with a Sleep action (feedback = percent elapsed), client cancels after 3s.",
+          "resources": [
+            { "label": "ROS 2 Jazzy services tutorial", "url": "https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html" },
+            { "label": "Sync vs async service clients", "url": "https://docs.ros.org/en/jazzy/How-To-Guides/Sync-Vs-Async.html" },
+            { "label": "ROS 2 actions tutorial", "url": "https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-an-Action-Server-Client/Py.html" }
+          ]
+        },
+        {
+          "id": "p1-lifecycle",
+          "title": "Lifecycle (managed) nodes",
+          "status": "deep",
+          "detail": "States: unconfigured → inactive → active → finalized. Transitions: configure, activate, deactivate, cleanup, shutdown. Nav2 uses them everywhere. nav2_lifecycle_manager orchestrates many at once.",
+          "project": "Convert an existing node to a lifecycle node. Launch with nav2_lifecycle_manager.",
+          "resources": [
+            { "label": "Lifecycle docs (Jazzy)", "url": "https://docs.ros.org/en/jazzy/p/lifecycle/" },
+            { "label": "Foxglove: How to Use Lifecycle Nodes", "url": "https://foxglove.dev/blog/how-to-use-ros2-lifecycle-nodes" }
+          ]
+        },
+        {
+          "id": "p1-executors",
+          "title": "Executors and callback groups",
+          "status": "deep",
+          "detail": "SingleThreaded vs MultiThreaded vs EventsExecutor. MutuallyExclusiveCallbackGroup (default) vs ReentrantCallbackGroup. Classic deadlock: nested service calls on single-threaded executor.",
+          "project": "Build a node with a 50 Hz control timer (mutex group) + slow service handler (reentrant). Verify with top -H.",
+          "resources": [
+            { "label": "Executors concepts", "url": "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html" },
+            { "label": "Using callback groups", "url": "https://docs.ros.org/en/jazzy/How-To-Guides/Using-callback-groups.html" }
+          ]
+        },
+        {
+          "id": "p1-composition",
+          "title": "Composition, components, intra-process comm",
+          "status": "deep",
+          "detail": "Composable nodes loaded into component_container for zero-copy intra-process messaging. 5-10× throughput on image pipelines (Macenski 2023). NITROS extends this to GPU tensors.",
+          "project": "Rewrite camera pipeline as 3 composable nodes in one container. Measure latency vs separate processes.",
+          "resources": [
+            { "label": "Composition concept", "url": "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Composition.html" },
+            { "label": "Macenski composition paper (RAL 2023)", "url": "https://www.steve.macenski.com/publications" }
+          ]
+        },
+        {
+          "id": "p1-dds",
+          "title": "DDS, RMW, QoS, Zenoh",
+          "status": "deep",
+          "detail": "rmw_fastrtps_cpp (default), rmw_cyclonedds_cpp, rmw_connextdds, rmw_zenoh_cpp (Tier-1 in Kilted). ROS_DOMAIN_ID, Fast DDS Discovery Server for non-multicast networks. QoS mismatches silently break communication.",
+          "project": "Run talker/listener across 2 laptops on corporate Wi-Fi with Fast DDS multicast, Zenoh, and Discovery Server. Document which works where.",
+          "resources": [
+            { "label": "DDS implementations", "url": "https://docs.ros.org/en/jazzy/Installation/DDS-Implementations.html" },
+            { "label": "rmw_zenoh repo", "url": "https://github.com/ros2/rmw_zenoh" },
+            { "label": "Zenoh RMW design doc", "url": "https://github.com/ros2/rmw_zenoh/blob/jazzy/docs/design.md" }
+          ]
+        },
+        {
+          "id": "p1-tf2",
+          "title": "tf2 deeply",
+          "status": "deep",
+          "detail": "Time-stamped frame tree. REP-103 (axis conventions) and REP-105 (map → odom → base_link). Static vs dynamic transforms. Pitfalls: looking up at rclpy.time.Time() (latest) vs specific stamp; not waiting for buffer; /tf vs /tf_static.",
+          "project": "2-link arm URDF → joint_states → robot_state_publisher → node that overlays end-effector position at each camera frame's timestamp.",
+          "resources": [
+            { "label": "tf2 tutorials (Jazzy)", "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html" },
+            { "label": "REP-105 mobile robot frames", "url": "https://www.ros.org/reps/rep-0105.html" }
+          ]
+        },
+        {
+          "id": "p1-urdf",
+          "title": "URDF, Xacro, and SDF",
+          "status": "deep",
+          "detail": "URDF: XML for kinematics + visual + collision + inertial. Xacro: macros, parameters, includes — ship-grade. SDF: Gazebo native, richer. Flow in 2026: URDF/Xacro → SDF for Gazebo → USD for Isaac Sim. Inertias matter (bad tensors = sim explosions).",
+          "project": "Author a differential-drive robot URDF in Xacro with inertias computed from mesh. Verify tf tree in RViz2.",
+          "resources": [
+            { "label": "Articulated Robotics URDF series", "url": "https://articulatedrobotics.xyz/tutorials/" },
+            { "label": "Nav2 URDF setup guide", "url": "https://docs.nav2.org/setup_guides/urdf/setup_urdf.html" },
+            { "label": "MOGI-ROS URDF + Gazebo Harmonic", "url": "https://github.com/MOGI-ROS/Week-3-4-Gazebo-basics" }
+          ]
+        },
+        {
+          "id": "p1-control",
+          "title": "ros2_control",
+          "status": "deep",
+          "detail": "Standard hardware abstraction. hardware_interface plugin exposes position/velocity/effort. controller_manager loads controllers. Stock: joint_state_broadcaster, joint_trajectory_controller, diff_drive_controller, ackermann_steering_controller.",
+          "project": "Mock 2-DoF arm hardware interface in C++. Spawn with controller_manager, load joint_trajectory_controller, send trajectory from Python client.",
+          "resources": [
+            { "label": "ros2_control Jazzy docs", "url": "https://control.ros.org/jazzy/index.html" },
+            { "label": "DiffBot example", "url": "https://control.ros.org/jazzy/doc/ros2_control_demos/example_2/doc/userdoc.html" },
+            { "label": "Articulated Robotics ros2_control", "url": "https://articulatedrobotics.xyz/tutorials/mobile-robot/applications/ros2_control-real/" }
+          ]
+        },
+        {
+          "id": "p1-launch-testing",
+          "title": "Advanced launch, rosbag2 (MCAP), diagnostics",
+          "status": "know",
+          "detail": "OpaqueFunction for runtime args, RegisterEventHandler for chained lifecycle, launch_testing (pytest-compatible). rosbag2 defaults to MCAP in Jazzy. diagnostic_updater + diagnostic_aggregator for /diagnostics_agg.",
+          "project": "Write launch_testing suite for your hospital_monitor package. Record MCAP bag and replay through Foxglove.",
+          "resources": [
+            { "label": "launch_testing", "url": "https://index.ros.org/p/launch_testing/" },
+            { "label": "MCAP as default ROS 2 bag format", "url": "https://foxglove.dev/blog/mcap-as-the-ros2-default-bag-format" },
+            { "label": "diagnostics repo (ROS 2)", "url": "https://github.com/ros/diagnostics/tree/ros2" }
+          ]
+        },
+        {
+          "id": "p1-rclcpp",
+          "title": "rclpy vs rclcpp (enough C++ to read source)",
+          "status": "know",
+          "detail": "rclpy: ergonomic, GIL-bottlenecked, 2-5× worse pub/sub latency. Prototype in Python, port hot-path nodes to C++. Learn enough modern C++17 (smart pointers, std::chrono) to read Nav2/MoveIt source.",
+          "project": "Port your thermal_simulator from rclpy to rclcpp. Benchmark publishing rates.",
+          "resources": [
+            { "label": "rclcpp API docs", "url": "https://docs.ros.org/en/jazzy/p/rclcpp/" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-2",
+      "number": 2,
+      "title": "Simulation mastery",
+      "subtitle": "Gazebo Harmonic + Isaac Sim + Isaac Lab",
+      "duration": "2–3 weeks",
+      "color": "deep",
+      "description": "Gazebo Harmonic for ROS 2 development, Isaac Sim for photoreal synthetic data, Isaac Lab for parallel RL, Webots as educational fallback.",
+      "items": [
+        {
+          "id": "p2-gazebo",
+          "title": "Gazebo Harmonic",
+          "status": "deep",
+          "detail": "Default simulator for Jazzy. ros_gz_sim, ros_gz_bridge, ros_gz_image. SDF worlds, plugins (diff-drive, sensors). Simulated sensors: RGB, depth, RGB-D, 2D/3D lidar (gpu_lidar), IMU, contact, thermal.",
+          "project": "Custom SDF warehouse world. Spawn differential-drive robot from URDF. Drive via teleop_twist_keyboard through bridge. Record MCAP bag.",
+          "resources": [
+            { "label": "Gazebo Harmonic docs", "url": "https://gazebosim.org/docs/harmonic" },
+            { "label": "ros_gz repo", "url": "https://github.com/gazebosim/ros_gz" },
+            { "label": "ros_gz_bridge Jazzy docs", "url": "https://docs.ros.org/en/jazzy/p/ros_gz_bridge/" },
+            { "label": "Gazebo sensors", "url": "https://gazebosim.org/docs/latest/sensors/" }
+          ]
+        },
+        {
+          "id": "p2-isaacsim",
+          "title": "Isaac Sim (photoreal + synthetic data)",
+          "status": "shortcut",
+          "detail": "Omniverse, USD-based. Photorealistic PhysX 5 physics. Use for synthetic data (Replicator) or when classical perception breaks down.",
+          "project": "Same warehouse world rendered in Isaac Sim with Replicator. Generate 5k images with domain-randomized lighting + textures.",
+          "resources": [
+            { "label": "Isaac Sim docs", "url": "https://docs.isaacsim.omniverse.nvidia.com" },
+            { "label": "Isaac Sim GitHub", "url": "https://github.com/isaac-sim/IsaacSim" }
+          ]
+        },
+        {
+          "id": "p2-isaaclab",
+          "title": "Isaac Lab (massively parallel RL)",
+          "status": "shortcut",
+          "detail": "Successor to Orbit/Isaac Gym. Thousands of parallel environments per GPU. Isaac Lab 3.0 (late 2025) added Newton (MuJoCo-Warp) backend alongside PhysX.",
+          "project": "Run the Cartpole and Franka manager-based RL tutorials end-to-end.",
+          "resources": [
+            { "label": "Isaac Lab docs", "url": "https://isaac-sim.github.io/IsaacLab" },
+            { "label": "Isaac Lab tech report (arXiv 2511.04831)", "url": "https://arxiv.org/abs/2511.04831" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-3",
+      "number": 3,
+      "title": "Navigation: Nav2 end-to-end",
+      "subtitle": "Production 2D/3D autonomy stack",
+      "duration": "2–3 weeks",
+      "color": "deep",
+      "description": "Lifecycle-managed servers, behavior-tree orchestration, costmap layers, SLAM Toolbox, AMCL, MPPI controller.",
+      "items": [
+        {
+          "id": "p3-arch",
+          "title": "Nav2 architecture (lifecycle + BT)",
+          "status": "deep",
+          "detail": "Lifecycle nodes: map_server, amcl, planner_server, controller_server, behavior_server, bt_navigator, waypoint_follower, velocity_smoother, collision_monitor. bt_navigator ticks a BehaviorTree.CPP v4 XML tree.",
+          "resources": [
+            { "label": "Nav2 concepts", "url": "https://docs.nav2.org/concepts/index.html" },
+            { "label": "Nav2 navigation2 GitHub", "url": "https://github.com/ros-navigation/navigation2" }
+          ]
+        },
+        {
+          "id": "p3-costmaps",
+          "title": "Costmaps (global + local, layers)",
+          "status": "deep",
+          "detail": "static_layer, obstacle_layer, inflation_layer (always last), voxel_layer (3D), keepout/speed filters. Plugins.",
+          "resources": [
+            { "label": "Nav2 costmap 2D", "url": "https://docs.nav2.org/configuration/packages/configuring-costmaps.html" }
+          ]
+        },
+        {
+          "id": "p3-planners",
+          "title": "Global planners + local controllers (MPPI)",
+          "status": "deep",
+          "detail": "Global: NavFn (Dijkstra), Smac (hybrid-A*, state-lattice), ThetaStar. Local: DWB (legacy), RPP (safe default), MPPI (2024-2026 best-in-class, plugin critics). Tune MPPI: batch_size, time_steps, model_dt, temperature, gamma.",
+          "project": "Tune MPPI to follow 10 waypoints through narrow corridors at 0.5 m/s.",
+          "resources": [
+            { "label": "MPPI controller docs", "url": "https://docs.nav2.org/configuration/packages/configuring-mppic.html" },
+            { "label": "nav2_mppi_controller", "url": "https://index.ros.org/p/nav2_mppi_controller/" }
+          ]
+        },
+        {
+          "id": "p3-slam",
+          "title": "SLAM Toolbox, AMCL, robot_localization",
+          "status": "deep",
+          "detail": "SLAM Toolbox (online/offline/lifelong/localization-only), AMCL with saved map, RTAB-Map for RGB-D + lidar, Isaac ROS cuVSLAM for visual. Fuse wheel odom + IMU with robot_localization EKF/UKF.",
+          "project": "TurtleBot 4 sim: SLAM Toolbox builds map online, switch to AMCL + saved map.",
+          "resources": [
+            { "label": "slam_toolbox", "url": "https://github.com/SteveMacenski/slam_toolbox" },
+            { "label": "Nav2 mapping & localization", "url": "https://docs.nav2.org/setup_guides/sensors/mapping_localization.html" },
+            { "label": "robot_localization EKF", "url": "https://docs.nav2.org/setup_guides/odom/setup_robot_localization.html" }
+          ]
+        },
+        {
+          "id": "p3-roscon",
+          "title": "ROSCon 2024/2025 Nav2 updates (docking, Route Server)",
+          "status": "know",
+          "detail": "Macenski's 2024 'On Use of Nav2 Docking' and 2025 'Route Server' talks. Production docking behaviors, road-network-style planning, collision monitor improvements, VDB-based 3D costmap experiments.",
+          "resources": [
+            { "label": "Macenski publications", "url": "https://www.steve.macenski.com/publications" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-4",
+      "number": 4,
+      "title": "Manipulation: MoveIt 2",
+      "subtitle": "Planning, execution, Task Constructor, cuMotion",
+      "duration": "2–3 weeks",
+      "color": "deep",
+      "description": "move_group, OMPL/Pilz/CHOMP/STOMP planners, MoveIt Task Constructor for multi-stage pipelines, cuMotion GPU planning, Servo for Cartesian jogging.",
+      "items": [
+        {
+          "id": "p4-moveit",
+          "title": "MoveIt 2 architecture",
+          "status": "deep",
+          "detail": "move_group hosts planning + collision + execution. Planning scene tracks world obstacles. Planners: OMPL (RRTConnect workhorse), Pilz Industrial (deterministic PTP/LIN/CIRC), CHOMP, STOMP. Collision: FCL/Bullet. Execution via joint_trajectory_controller.",
+          "resources": [
+            { "label": "MoveIt 2 docs", "url": "https://moveit.picknik.ai" },
+            { "label": "PickNik Cartesian planners guide", "url": "https://picknik.ai/cartesian%20planners/moveit/motion%20planning/2021/01/07/guide-to-cartesian-planners-in-moveit.html" }
+          ]
+        },
+        {
+          "id": "p4-mtc",
+          "title": "MoveIt Task Constructor (pick and place)",
+          "status": "deep",
+          "detail": "Composes multi-stage tasks: reach → grasp → lift → place. Modern pick-and-place pattern.",
+          "project": "Franka Research 3 in Gazebo Harmonic. MoveIt Setup Assistant generates config. Use MTC for pick-and-place on simulated object.",
+          "resources": [
+            { "label": "MTC pick-and-place tutorial", "url": "https://moveit.picknik.ai/main/doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor.html" }
+          ]
+        },
+        {
+          "id": "p4-cumotion",
+          "title": "Isaac ROS cuMotion (GPU planning)",
+          "status": "shortcut",
+          "detail": "CUDA-accelerated motion planner, MoveIt 2 plugin. Orders of magnitude faster than OMPL on cluttered scenes. Pair with FoundationPose for GPU-native pick-and-place.",
+          "project": "Swap OMPL for cuMotion in Phase 4 MTC pipeline. Benchmark.",
+          "resources": [
+            { "label": "Isaac ROS Pose Estimation", "url": "https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_pose_estimation/index.html" },
+            { "label": "FoundationPose", "url": "https://nvidia-isaac-ros.github.io/concepts/pose_estimation/foundationpose/index.html" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-5",
+      "number": 5,
+      "title": "Perception + DL on robots",
+      "subtitle": "Your ML background is a cheat code here",
+      "duration": "2–3 weeks",
+      "color": "shortcut",
+      "description": "image_pipeline, TensorRT deployment, Isaac ROS DNN nodes, the 2026 perception model zoo (YOLOv11, SAM 2, Grounding DINO, Depth Anything V2, FoundationPose).",
+      "items": [
+        {
+          "id": "p5-image-pipeline",
+          "title": "ROS 2 perception basics",
+          "status": "deep",
+          "detail": "image_pipeline (rectification, debayer, stereo), camera_info, depth_image_proc, image_transport (compressed/theora). sensor_msgs/Image, PointCloud2, LaserScan. vision_msgs/Detection2DArray. pcl_ros for PCL integration.",
+          "resources": [
+            { "label": "image_transport", "url": "https://index.ros.org/p/image_transport/" }
+          ]
+        },
+        {
+          "id": "p5-inference",
+          "title": "DL inference in ROS 2 nodes (PyTorch/ONNX/TensorRT)",
+          "status": "shortcut",
+          "detail": "3 patterns: (1) rclpy + PyTorch (prototype), (2) ONNX Runtime (production CPU), (3) TensorRT (NVIDIA edge). On Jetson: JetPack 6.x, Triton for multi-model, DeepStream for streaming. Wrap inference in composable nodes for zero-copy with camera.",
+          "project": "Composable-node pipeline: realsense → yolov8 (TensorRT) → foundationpose → Foxglove visualization."
+        },
+        {
+          "id": "p5-isaac-ros",
+          "title": "NVIDIA Isaac ROS (the GPU stack)",
+          "status": "shortcut",
+          "detail": "DNN Image Encoder + DNN Inference nodes. Object detection (YOLO, RT-DETR, Grounding DINO), segmentation (Segformer, SAM), AprilTag, cuVSLAM, FoundationPose, FoundationStereo, Nvblox, cuMotion. NITROS = type adaptation + zero-copy GPU tensors across ROS graph.",
+          "resources": [
+            { "label": "Isaac ROS overview", "url": "https://developer.nvidia.com/isaac/ros" },
+            { "label": "DNN Inference packages", "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_dnn_inference" },
+            { "label": "NITROS concept", "url": "https://nvidia-isaac-ros.github.io/concepts/nitros/index.html" }
+          ]
+        },
+        {
+          "id": "p5-model-zoo",
+          "title": "The 2026 perception model zoo",
+          "status": "shortcut",
+          "detail": "Open-vocab detection: Grounding DINO 1.5, YOLO-World. Closed-set: YOLOv11, YOLOv8. Segmentation: SAM 2, Segformer, MobileSAM. Monocular depth: Depth Anything V2 (drop-in magic). Features: DINOv2, DINOv3. 6-DoF pose: FoundationPose (zero-shot). Stereo: FoundationStereo. Scene: CLIP, SigLIP 2."
+        }
+      ]
+    },
+    {
+      "id": "phase-6",
+      "number": 6,
+      "title": "The VLA + RL revolution",
+      "subtitle": "π0.5, GR00T N1.5, Gemini Robotics 1.5, Isaac Lab locomotion",
+      "duration": "4–6 weeks",
+      "color": "shortcut",
+      "description": "The 2025/2026 foundation-model landscape for robotics. LeRobot as your HF-idiomatic on-ramp. Isaac Lab + RSL-RL for sim-to-real locomotion.",
+      "items": [
+        {
+          "id": "p6-vla-zoo",
+          "title": "VLA model landscape",
+          "status": "shortcut",
+          "detail": "π0 / π0-FAST / π0.5 / π*0.6 (Physical Intelligence, open weights, PyTorch since Sept 2025). GR00T N1 / N1.5 (NVIDIA, open). Gemini Robotics 1.5 + ER 1.5 (Google, closed-partner). Helix (Figure, in-house). OpenVLA (open MIT). RDT-1B. Octo.",
+          "resources": [
+            { "label": "Physical Intelligence blog", "url": "https://www.pi.website/blog" },
+            { "label": "openpi (Physical Intelligence)", "url": "https://github.com/Physical-Intelligence/openpi" },
+            { "label": "NVIDIA GR00T", "url": "https://github.com/NVIDIA/Isaac-GR00T" },
+            { "label": "Gemini Robotics 1.5 announcement", "url": "https://deepmind.google/blog/gemini-robotics-15-brings-ai-agents-into-the-physical-world" },
+            { "label": "OpenVLA", "url": "https://github.com/openvla/openvla" },
+            { "label": "Figure Helix blog", "url": "https://www.figure.ai/news/helix" }
+          ]
+        },
+        {
+          "id": "p6-lerobot",
+          "title": "LeRobot (HuggingFace) — your fast on-ramp",
+          "status": "shortcut",
+          "detail": "HF-idiomatic. Ships ACT (ALOHA), Diffusion Policy, TDMPC, π0/π0.5. Cheap hardware: SO-100/101 arm ($110), Koch v1.1, Moss v1, Aloha. HF datasets. Train a real policy in a week.",
+          "project": "Buy SO-101 arm. Teleoperate, record 50 episodes, fine-tune ACT, deploy.",
+          "resources": [
+            { "label": "LeRobot repo", "url": "https://github.com/huggingface/lerobot" }
+          ]
+        },
+        {
+          "id": "p6-rl",
+          "title": "Isaac Lab + RSL-RL (sim-to-real locomotion)",
+          "status": "shortcut",
+          "detail": "Recipe: Isaac Lab + RSL-RL PPO + domain randomization + terrain curriculum + teacher-student distillation. 20 min to train ANYmal walking (Rudin 2021). Deploy: TorchScript/ONNX → ROS 2 inference node @ 50 Hz → optional TensorRT FP16.",
+          "project": "Train Unitree Go2 PPO in Isaac Lab. Export to TorchScript. ROS 2 inference node. Deploy in Gazebo sim-to-sim.",
+          "resources": [
+            { "label": "RSL-RL repo", "url": "https://github.com/leggedrobotics/rsl_rl" },
+            { "label": "Isaac Lab locomotion tutorial", "url": "https://isaac-sim.github.io/IsaacLab" }
+          ]
+        },
+        {
+          "id": "p6-bt",
+          "title": "Behavior architecture (BT.CPP, py_trees, LLM planners)",
+          "status": "deep",
+          "detail": "Three-tier production architecture: Deliberative (LLM/PDDL, seconds-minutes), Executive (BehaviorTree.CPP v4, 10-50 Hz), Skills/Control (RL/VLA/MPC, 50-1000 Hz). Groot2 GUI. LLM planners (SayCan, Code as Policies, ReAct) on top, never in real-time loop.",
+          "resources": [
+            { "label": "BehaviorTree.CPP", "url": "https://behaviortree.dev" },
+            { "label": "Awesome LLM Robotics", "url": "https://github.com/GT-RIPL/Awesome-LLM-Robotics" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-7",
+      "number": 7,
+      "title": "Production DevOps + hardware",
+      "subtitle": "Ship it. Docker, CI/CD, fleets, security, math.",
+      "duration": "2–3 weeks + ongoing",
+      "color": "deep",
+      "description": "Docker multi-stage, industrial_ci, launch_testing, Foxglove/PlotJuggler, fleet management, OTA, Tailscale for remote, SROS2 security, Pinocchio/acados/GTSAM math.",
+      "items": [
+        {
+          "id": "p7-devops",
+          "title": "Docker, CI/CD, testing, observability",
+          "status": "deep",
+          "detail": "osrf/ros:jazzy images, multi-stage builds, NVIDIA Container Toolkit for GPU. industrial_ci + GitHub Actions. launch_testing for integration, pytest for rclpy, gtest for rclcpp. Foxglove Studio, PlotJuggler, rosbag2/MCAP. Fleet: Formant, InOrbit, Open-RMF. OTA: Mender, RAUC, balena."
+        },
+        {
+          "id": "p7-networking",
+          "title": "Networking and security",
+          "status": "know",
+          "detail": "DDS multicast breaks on corporate/hotel Wi-Fi → Fast DDS Discovery Server or Zenoh. ROS_DOMAIN_ID isolates graphs. SROS2 for DDS-Security (rarely used). Remote fleets: Tailscale/WireGuard. Teleop: foxglove_bridge, rosbridge_suite, WebRTC."
+        },
+        {
+          "id": "p7-hardware",
+          "title": "Hardware platforms in 2026",
+          "status": "know",
+          "detail": "Mobile: TurtleBot 4, Clearpath Husky A300, Stretch 3. Arms: UR3e-20, Franka Research 3, Kinova, AgileX PiPER. Quadrupeds: Unitree Go2/B2, Spot. Humanoids: Unitree H1/G1, Figure 02, 1X Neo, Agility Digit, Apollo, Optimus. Microcontroller: micro-ROS (ESP32, STM32). Compute: Jetson Orin/Thor, RPi 5."
+        },
+        {
+          "id": "p7-math",
+          "title": "Essential math and control theory",
+          "status": "deep",
+          "detail": "Linear algebra (SVD, LS). Rigid-body transforms (quaternions, Euler, axis-angle). Lie groups: SO(3), SE(3), so(3)/se(3), exp/log (use manif). Kinematics: DH, PoE. Dynamics: Pinocchio. Control: PID (ZN tune), LQR, MPC (CasADi+IPOPT, acados, OSQP). Estimation: Kalman/EKF/UKF/particle, GTSAM factor graphs.",
+          "resources": [
+            { "label": "Modern Robotics (Lynch & Park, free)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics" },
+            { "label": "Probabilistic Robotics (Thrun)", "url": "https://www.probabilistic-robotics.org" },
+            { "label": "ETH Legged Robotics course", "url": "https://www.youtube.com/results?search_query=eth+legged+robotics+hutter" },
+            { "label": "Steve LaValle Planning Algorithms", "url": "http://lavalle.pl/planning/" }
+          ]
+        },
+        {
+          "id": "p7-companies",
+          "title": "Production companies' stacks (2025/2026)",
+          "status": "know",
+          "detail": "Boston Dynamics: proprietary C++. Physical Intelligence: JAX/PyTorch, no ROS. Figure: in-house Helix (7B S2 + 200 Hz S1, 35 DoF). Agility Digit: ROS 2 + RL, customer deployments at GXO/Amazon. 1X Neo: end-to-end learned, home deployment. Apptronik: GR00T partner, Mercedes pilot. Unitree: SDK, open."
+        },
+        {
+          "id": "p7-interview",
+          "title": "Interview topics for 2026 robotics roles",
+          "status": "know",
+          "detail": "C++/Python coding. ROS 2 internals (DDS, QoS, lifecycle, composition, executors). tf2 REP-103/105. SLAM (pose graph, loop closure, EKF). Kinematics/dynamics (Pinocchio fluency). Kalman filters from scratch. PID, LQR, MPC. RL basics (PPO, SAC). System design: 'Design perception for warehouse AMR', 'Debug robot that wall-navigates 1% of the time', 'Sim-to-real pipeline for Franka pick-and-place'."
+        }
+      ]
+    }
+  ],
+  "fastTrack": {
+    "title": "The 12-week ML-accelerator sprint",
+    "subtitle": "Your fastest path to hireable — given your HF/PyTorch/Jazzy basics",
+    "weeks": [
+      { "range": "1-3", "focus": "ROS 2 Jazzy core", "detail": "Phase 1: services, actions, lifecycle, executors, composition, tf2, launch_testing, rosbag2. Pure-logic Python package + pytest, thin rclpy wrappers, one C++ hot-path port." },
+      { "range": "4-5", "focus": "Gazebo + ros2_control + URDF", "detail": "Phases 2.1, 1.7, 1.8. Simulate diff-drive robot + 6-DoF arm. Skip Isaac Sim for now." },
+      { "range": "6-7", "focus": "Nav2 + SLAM Toolbox + MoveIt 2", "detail": "Full sim-to-navigation with MPPI. Then MoveIt 2 pick-and-place on the arm." },
+      { "range": "8-9", "focus": "LeRobot + SO-101 arm", "detail": "Buy SO-101 ($110). Install LeRobot. Teleoperate, record 50 episodes, fine-tune ACT, deploy. Converts you from student to 'shipped a learned policy'." },
+      { "range": "10-11", "focus": "Fine-tune π0 or GR00T N1.5", "detail": "On your LeRobot dataset. Leverages 100% of your HF SFT/PEFT muscle memory. Blog the result." },
+      { "range": "12", "focus": "Isaac Lab locomotion", "detail": "Train Unitree Go2 PPO in Isaac Lab + RSL-RL + DR + terrain curriculum. Export TorchScript. ROS 2 inference node. Deploy in Gazebo sim-to-sim." }
+    ],
+    "outcome": "At week 12 you have: production-grade ROS 2 Jazzy package template, Nav2-capable mobile robot sim, MoveIt 2 pick-and-place, real fine-tuned manipulation policy on physical hardware, Isaac Lab–trained locomotion policy. That portfolio is hireable at any serious robotics company in 2026."
+  }
+}
